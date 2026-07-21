@@ -256,44 +256,44 @@ export default function PaymentsLedger({
             {studentPayments.map((pay) => (
               <div 
                 key={pay.pid} 
-                className="bg-white border border-slate-200/60 rounded-xl p-4 shadow-3xs hover:shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between gap-4 relative group animate-fadeIn"
+                className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between gap-3 relative group animate-fadeIn"
               >
                 <div className="space-y-3">
                   {/* Top row: Icon & Metadata and Amount */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg shrink-0 mt-0.5">
-                        <Banknote className="w-4 h-4" />
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 shrink-0 mt-0.5 shadow-2xs">
+                        <Banknote className="w-5 h-5" />
                       </div>
                       <div className="space-y-1 min-w-0">
-                        <span className="text-[9px] font-mono font-black text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 block w-max uppercase tracking-wider">
+                        <span className="text-[10px] font-mono font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100 inline-block uppercase tracking-wider shadow-2xs">
                           {pay.pid}
                         </span>
-                        <span className="text-[10px] font-bold text-slate-400 block font-sans">
-                          Paid: {pay.date}
+                        <span className="text-[11px] font-bold text-slate-500 block font-sans">
+                          Logged: {pay.date}
                         </span>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-wider">Amount Paid</p>
-                      <p className="font-black text-slate-800 font-mono text-sm">
-                        ৳ {pay.amount.toLocaleString()}
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Amount Paid</p>
+                      <p className="font-black text-emerald-600 font-mono text-base tracking-tight">
+                        ৳ {pay.amount.toLocaleString()} <span className="text-xs text-slate-400 font-normal">BDT</span>
                       </p>
                     </div>
                   </div>
 
                   {/* Billing Month Info */}
-                  <div className="bg-slate-50/50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-xs font-sans">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px]">Billing Month</span>
-                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-lg text-[10px] font-extrabold border border-indigo-100">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 flex items-center justify-between text-xs font-sans">
+                    <span className="text-slate-500 font-bold uppercase tracking-wider text-[10px]">Billing Period</span>
+                    <span className="px-2.5 py-0.5 bg-indigo-100/80 text-indigo-900 rounded-lg text-xs font-black border border-indigo-200/80 font-mono">
                       {formatMonthName(pay.paymentMonth)}
                     </span>
                   </div>
 
                   {/* Remarks / Comment */}
                   {pay.comment ? (
-                    <p className="text-xs text-slate-600 font-medium italic bg-slate-50/50 p-2.5 rounded-lg border border-dashed border-slate-200 leading-relaxed break-words">
+                    <p className="text-xs text-slate-700 font-medium italic bg-slate-50/70 p-2.5 rounded-xl border border-slate-200/60 leading-relaxed break-words">
                       "{pay.comment}"
                     </p>
                   ) : (
@@ -302,15 +302,15 @@ export default function PaymentsLedger({
                 </div>
 
                 {/* Action Buttons Container */}
-                <div className="flex justify-end pt-1 border-t border-slate-100">
-                  <div className="flex items-center gap-1 bg-slate-50/80 px-1.5 py-1 rounded-lg border border-slate-100/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <div className="flex justify-end pt-2 border-t border-slate-100">
+                  <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded-xl border border-slate-200/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                     <button
                       type="button"
                       onClick={() => startEditPayment(pay)}
-                      className="text-slate-400 hover:text-indigo-600 p-1 hover:bg-white hover:shadow-3xs rounded-md transition-all cursor-pointer"
+                      className="text-slate-500 hover:text-indigo-600 p-1 hover:bg-white hover:shadow-2xs rounded-lg transition-all cursor-pointer font-bold text-xs flex items-center gap-1"
                       title="Edit payment"
                     >
-                      <Edit className="w-3.5 h-3.5" />
+                      <Edit className="w-3.5 h-3.5" /> Edit
                     </button>
                     <button
                       type="button"
@@ -319,10 +319,10 @@ export default function PaymentsLedger({
                           onDeletePayment(pay.pid);
                         }
                       }}
-                      className="text-slate-400 hover:text-rose-500 p-1 hover:bg-white hover:shadow-3xs rounded-md transition-all cursor-pointer"
+                      className="text-slate-500 hover:text-rose-600 p-1 hover:bg-white hover:shadow-2xs rounded-lg transition-all cursor-pointer font-bold text-xs flex items-center gap-1"
                       title="Delete payment"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
                     </button>
                   </div>
                 </div>

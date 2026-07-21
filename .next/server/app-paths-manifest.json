@@ -1,0 +1,13 @@
+{
+  "/api/students/route": "app/api/students/route.js",
+  "/api/exams/route": "app/api/exams/route.js",
+  "/api/payments/route": "app/api/payments/route.js",
+  "/api/activities/route": "app/api/activities/route.js",
+  "/api/query/route": "app/api/query/route.js",
+  "/students/page": "app/students/page.js",
+  "/playground/page": "app/playground/page.js",
+  "/exams/page": "app/exams/page.js",
+  "/payments/page": "app/payments/page.js",
+  "/backup/page": "app/backup/page.js",
+  "/tracking/page": "app/tracking/page.js"
+}

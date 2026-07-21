@@ -522,129 +522,162 @@ export default function ExamsLedger({
           </div>
         </div>
 
-        {/* Smart Exam Cards View */}
+        {/* Smart Stacked Exam Cards View */}
         {studentExams.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {studentExams.map((exam) => {
+          <div className="space-y-4 flex flex-col">
+            {studentExams.map((exam, index) => {
               const isAbsent = exam.status === 'Absent';
               const scorePercentage = exam.status === 'Present' && exam.totalMarks > 0 
                 ? Math.round(((exam.obtainedMarks || 0) / exam.totalMarks) * 100)
                 : null;
               
-              let pctColor = 'text-slate-500 bg-slate-50 border-slate-100';
-              let scoreBg = 'bg-slate-50/50';
+              let scoreGrade = { label: 'Absent', color: 'bg-slate-100 text-slate-600 border-slate-200', barGradient: 'bg-slate-300' };
+              let scoreBg = 'bg-gradient-to-r from-slate-50 to-slate-100/50 border-slate-200/80';
+              let pctBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+
               if (scorePercentage !== null) {
                 if (scorePercentage >= 80) {
-                  pctColor = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                  scoreBg = 'bg-emerald-50/30 border border-emerald-100/50';
-                } else if (scorePercentage >= 50) {
-                  pctColor = 'bg-amber-50 text-amber-700 border border-amber-200';
-                  scoreBg = 'bg-amber-50/30 border border-amber-100/50';
+                  scoreGrade = { label: 'A+ (Excellent)', color: 'bg-emerald-600 text-white shadow-xs', barGradient: 'from-emerald-500 to-teal-400' };
+                  scoreBg = 'bg-gradient-to-r from-emerald-50/90 via-teal-50/40 to-emerald-100/40 border-emerald-200/90';
+                  pctBadge = 'bg-emerald-100/90 text-emerald-900 border-emerald-300 shadow-2xs';
+                } else if (scorePercentage >= 60) {
+                  scoreGrade = { label: 'B (Good)', color: 'bg-indigo-600 text-white shadow-xs', barGradient: 'from-indigo-500 to-violet-400' };
+                  scoreBg = 'bg-gradient-to-r from-indigo-50/90 via-violet-50/40 to-indigo-100/40 border-indigo-200/90';
+                  pctBadge = 'bg-indigo-100/90 text-indigo-900 border-indigo-300 shadow-2xs';
+                } else if (scorePercentage >= 40) {
+                  scoreGrade = { label: 'C (Average)', color: 'bg-amber-600 text-white shadow-xs', barGradient: 'from-amber-500 to-orange-400' };
+                  scoreBg = 'bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-100/40 border-amber-200/90';
+                  pctBadge = 'bg-amber-100/90 text-amber-900 border-amber-300 shadow-2xs';
                 } else {
-                  pctColor = 'bg-rose-50 text-rose-700 border border-rose-200';
-                  scoreBg = 'bg-rose-50/30 border border-rose-100/50';
+                  scoreGrade = { label: 'Needs Improvement', color: 'bg-rose-600 text-white shadow-xs', barGradient: 'from-rose-500 to-red-400' };
+                  scoreBg = 'bg-gradient-to-r from-rose-50/90 via-red-50/40 to-rose-100/40 border-rose-200/90';
+                  pctBadge = 'bg-rose-100/90 text-rose-900 border-rose-300 shadow-2xs';
                 }
               }
 
               return (
                 <div 
                   key={exam.eid} 
-                  className="bg-white border border-slate-200/60 rounded-xl p-4 shadow-3xs hover:shadow-2xs hover:border-slate-300/80 transition-all flex flex-col justify-between relative group animate-fadeIn"
+                  className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-indigo-300 transition-all relative group animate-fadeIn space-y-4"
                 >
-                  <div>
-                    {/* Top row: Date / ID and Status Badges */}
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[9px] font-mono font-bold text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
-                          {exam.eid}
+                  {/* Top Bar Header: EID, Date, Status, Grade, and Action Buttons */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 rounded-xl shadow-2xs">
+                        {exam.eid}
+                      </span>
+                      <span className="text-xs font-black text-slate-700 bg-slate-100/90 px-3 py-1 rounded-xl border border-slate-200/80 font-mono flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                        {exam.date}
+                      </span>
+                      {scorePercentage !== null && (
+                        <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${scoreGrade.color}`}>
+                          {scoreGrade.label}
                         </span>
-                        <span className="text-[11px] font-semibold text-slate-500">
-                          {exam.date}
-                        </span>
-                      </div>
-                      
-                      <div className="flex items-center gap-1.5">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black tracking-wide ${
-                          isAbsent ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                        }`}>
-                          {exam.status}
-                        </span>
-                      </div>
+                      )}
+                      <span className={`px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border shadow-2xs ${
+                        isAbsent ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      }`}>
+                        {exam.status}
+                      </span>
                     </div>
 
-                    {/* Subject & Topic */}
-                    <h4 className="font-bold text-slate-800 text-sm mb-3 font-sans leading-snug break-words">
-                      {isAbsent ? (
-                        <span className="text-slate-400 italic font-medium">No Exam (Absent)</span>
-                      ) : (
-                        exam.subjectAndTopic
-                      )}
-                    </h4>
-
-                    {/* Marks Display Block */}
-                    {!isAbsent && (
-                      <div className={`p-2.5 rounded-lg border ${scoreBg} flex items-center justify-between mb-3.5`}>
-                        <div className="space-y-0.5">
-                          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Score Info</p>
-                          <div className="flex items-baseline gap-1">
-                            <span className="text-sm font-black text-slate-800 font-mono">
-                              {exam.obtainedMarks ?? 0}
-                            </span>
-                            <span className="text-xs text-slate-400 font-medium font-mono">
-                              / {exam.totalMarks} marks
-                            </span>
-                          </div>
-                        </div>
-                        {scorePercentage !== null && (
-                          <div className={`text-xs px-2.5 py-1 rounded-lg font-black font-mono ${pctColor}`}>
-                            {scorePercentage}%
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Remarks & Comments Section */}
-                    {(exam.remarks || exam.comment) ? (
-                      <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                        {exam.remarks && (
-                          <div>
-                            <span className="inline-flex items-center px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded text-[10px] font-extrabold border border-indigo-100">
-                              {exam.remarks}
-                            </span>
-                          </div>
-                        )}
-                        {exam.comment && (
-                          <p className="text-xs text-slate-600 italic bg-slate-50/50 p-2 rounded-lg border border-dashed border-slate-150/60 leading-relaxed break-words">
-                            "{exam.comment}"
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="border-t border-slate-100 pt-3">
-                        <p className="text-[11px] text-slate-400 italic">No notes or comments added.</p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Hover Actions */}
-                  <div className="absolute right-3 top-3 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <div className="flex items-center gap-1 bg-white/90 backdrop-blur-xs p-1 rounded-lg border border-slate-100 shadow-sm">
+                    {/* Action Buttons: Nicely placed Edit and Delete buttons */}
+                    <div className="flex items-center gap-2 shrink-0 ml-auto font-sans">
                       <button
                         onClick={() => startEditExam(exam)}
-                        className="text-slate-400 hover:text-indigo-600 p-1 hover:bg-indigo-50 rounded-md transition-all cursor-pointer"
-                        title="Edit exam"
+                        className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-extrabold rounded-xl border border-slate-200/80 hover:border-indigo-200 transition-all cursor-pointer text-xs flex items-center gap-1.5 shadow-2xs"
+                        title="Edit exam record"
                       >
-                        <Edit className="w-3.5 h-3.5" />
+                        <Edit className="w-3.5 h-3.5 text-indigo-600" />
+                        Edit
                       </button>
                       <button
                         onClick={() => setExamToDelete(exam)}
-                        className="text-slate-400 hover:text-rose-500 p-1 hover:bg-rose-50 rounded-md transition-all cursor-pointer"
-                        title="Delete exam"
+                        className="px-3 py-1.5 bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-extrabold rounded-xl border border-slate-200/80 hover:border-rose-200 transition-all cursor-pointer text-xs flex items-center gap-1.5 shadow-2xs"
+                        title="Delete exam record"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        Delete
                       </button>
                     </div>
                   </div>
+
+                  {/* Main Exam Details & Scores Block */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    {/* Left: Subject & Topic (col-span-7) */}
+                    <div className="md:col-span-7 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 shrink-0">
+                          <ClipboardList className="w-4.5 h-4.5" />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Topic Examined</span>
+                      </div>
+                      <h4 className="font-display font-black text-slate-900 text-base leading-snug break-words pl-0.5">
+                        {isAbsent ? (
+                          <span className="text-slate-400 italic font-medium">No Exam (Absent)</span>
+                        ) : (
+                          exam.subjectAndTopic
+                        )}
+                      </h4>
+                    </div>
+
+                    {/* Right: Score Box & Progress Bar (col-span-5) */}
+                    {!isAbsent && (
+                      <div className={`md:col-span-5 p-4 rounded-2xl border ${scoreBg} shadow-2xs space-y-2.5`}>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider block">Obtained Score</span>
+                            <div className="flex items-baseline gap-1.5 mt-0.5">
+                              <span className="text-2xl font-black text-slate-900 font-mono tracking-tight">
+                                {exam.obtainedMarks ?? 0}
+                              </span>
+                              <span className="text-xs font-bold text-slate-500 font-mono">
+                                / {exam.totalMarks} Total
+                              </span>
+                            </div>
+                          </div>
+                          {scorePercentage !== null && (
+                            <div className={`text-sm px-3.5 py-1.5 rounded-2xl font-black font-mono border ${pctBadge}`}>
+                              {scorePercentage}%
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Smart Progress Bar */}
+                        {scorePercentage !== null && (
+                          <div className="space-y-1">
+                            <div className="w-full bg-slate-200/80 rounded-full h-2 overflow-hidden p-0.5 shadow-inner">
+                              <div 
+                                className={`h-full rounded-full bg-gradient-to-r ${scoreGrade.barGradient} transition-all duration-700`}
+                                style={{ width: `${Math.min(100, Math.max(0, scorePercentage))}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Remarks & Notes Footer */}
+                  {(exam.remarks || exam.comment) && (
+                    <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      {exam.remarks && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Tag:</span>
+                          <span className="inline-flex items-center px-3 py-1 bg-purple-100 text-purple-900 rounded-xl text-xs font-black border border-purple-200/80 font-mono shadow-2xs">
+                            <Sparkles className="w-3 h-3 text-purple-600 mr-1" />
+                            {exam.remarks}
+                          </span>
+                        </div>
+                      )}
+                      {exam.comment && (
+                        <p className="text-xs text-slate-800 font-semibold italic bg-slate-50 p-3 rounded-2xl border border-slate-200/80 leading-relaxed flex-grow">
+                          "{exam.comment}"
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

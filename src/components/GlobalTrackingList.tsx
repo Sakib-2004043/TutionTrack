@@ -310,9 +310,9 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                   const isAbsent = act.status === 'Absent';
                   
                   return (
-                    <tr key={act.aid} className="hover:bg-slate-50/50 transition-all">
+                    <tr key={act.aid} className="hover:bg-indigo-50/30 transition-all border-b border-slate-100">
                       {/* Date */}
-                      <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-slate-500 font-mono">
+                      <td className="px-6 py-4 whitespace-nowrap text-xs font-black text-slate-800 font-mono">
                         {act.date}
                       </td>
 
@@ -320,34 +320,34 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           onClick={() => onSelectStudent(act.studentSid)}
-                          className="text-left hover:text-indigo-600 focus:outline-hidden cursor-pointer"
+                          className="text-left hover:text-indigo-600 focus:outline-hidden cursor-pointer group"
                         >
-                          <div className="font-bold text-slate-800">{student?.name || 'Unknown Student'}</div>
-                          <div className="text-[10px] font-bold text-slate-400 font-mono mt-0.5">{act.studentSid}</div>
+                          <div className="font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">{student?.name || 'Unknown Student'}</div>
+                          <div className="text-[10px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-mono mt-0.5 inline-block border border-indigo-100">{act.studentSid}</div>
                         </button>
                       </td>
 
                       {/* Batch & Subject */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-bold text-slate-600">{student?.hscBatch || 'N/A'}</div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">{student?.subject || 'N/A'}</div>
+                        <div className="text-xs font-extrabold text-slate-800">{student?.hscBatch || 'N/A'}</div>
+                        <div className="text-[10px] text-slate-500 font-semibold mt-0.5">{student?.subject || 'N/A'}</div>
                       </td>
 
                       {/* Attendance */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-3xs ${
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xs ${
                           isAbsent 
-                            ? 'bg-rose-50 text-rose-700 border border-rose-100' 
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                            ? 'bg-rose-100 text-rose-800 border border-rose-200' 
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                         }`}>
                           {isAbsent ? (
                             <>
-                              <XCircle className="w-3 h-3 text-rose-500" />
+                              <XCircle className="w-3.5 h-3.5 text-rose-600" />
                               Absent
                             </>
                           ) : (
                             <>
-                              <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                               Present
                             </>
                           )}
@@ -356,7 +356,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
 
                       {/* Subject / Topic */}
                       <td className="px-6 py-4">
-                        <div className={`text-xs max-w-[200px] truncate ${isAbsent ? 'text-slate-350 italic font-normal' : 'font-bold text-slate-800'}`} title={act.subjectTuitioned}>
+                        <div className={`text-xs max-w-[200px] truncate ${isAbsent ? 'text-slate-400 italic font-medium' : 'font-extrabold text-slate-900'}`} title={act.subjectTuitioned}>
                           {act.subjectTuitioned || 'N/A'}
                         </div>
                       </td>
@@ -364,33 +364,33 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                       {/* HW Marks */}
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         {isAbsent ? (
-                          <span className="text-slate-350 italic font-mono">-</span>
+                          <span className="text-slate-300 italic font-mono">-</span>
                         ) : act.hwMarks !== undefined && act.hwMarks !== null ? (
-                          <span className="px-2 py-0.5 bg-amber-50 text-amber-700 font-mono font-bold text-[11px] rounded-md border border-amber-100">
+                          <span className="px-2.5 py-1 bg-indigo-100/80 text-indigo-900 font-mono font-black text-xs rounded-xl border border-indigo-200/80 shadow-2xs inline-block">
                             {formatMark(act.hwMarks)}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px]">Not graded</span>
+                          <span className="text-slate-400 italic text-[11px] font-medium">Not graded</span>
                         )}
                       </td>
 
                       {/* CW Marks */}
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         {isAbsent ? (
-                          <span className="text-slate-350 italic font-mono">-</span>
+                          <span className="text-slate-300 italic font-mono">-</span>
                         ) : act.cwMarks !== undefined && act.cwMarks !== null ? (
-                          <span className="px-2 py-0.5 bg-blue-50 text-blue-700 font-mono font-bold text-[11px] rounded-md border border-blue-100">
+                          <span className="px-2.5 py-1 bg-amber-100/80 text-amber-900 font-mono font-black text-xs rounded-xl border border-amber-200/80 shadow-2xs inline-block">
                             {formatMark(act.cwMarks)}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px]">Not graded</span>
+                          <span className="text-slate-400 italic text-[11px] font-medium">Not graded</span>
                         )}
                       </td>
 
                       {/* Comment */}
                       <td className="px-6 py-4">
-                        <p className="text-[11px] text-slate-500 max-w-[220px] truncate leading-relaxed font-medium" title={act.comment || ''}>
-                          {act.comment ? act.comment : <span className="text-slate-300 italic">No comment recorded</span>}
+                        <p className="text-xs text-slate-700 max-w-[220px] truncate leading-relaxed font-medium" title={act.comment || ''}>
+                          {act.comment ? act.comment : <span className="text-slate-300 italic font-normal">No comment recorded</span>}
                         </p>
                       </td>
                     </tr>

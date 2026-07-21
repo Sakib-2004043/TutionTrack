@@ -42,10 +42,10 @@ export const generatePdfReport = async (
     };
 
     const formatMarkWithPercentage = (mark: number | string | undefined | null) => {
-      if (mark === undefined || mark === null || mark === '') return 'N/A';
+      if (mark === undefined || mark === null || mark === '') return '-';
       const num = Number(mark);
       if (isNaN(num)) return `${mark}`;
-      return `${num}/10 (${num * 10}%)`;
+      return `${num}/10 (${Math.round(num * 10)}%)`;
     };
 
     const formatMonthName = (monthStr: string) => {
@@ -60,6 +60,7 @@ export const generatePdfReport = async (
     const presentLessons = monthActivities.filter(a => a.status === 'Present').length;
     const attendanceRate = totalLessons > 0 ? Math.round((presentLessons / totalLessons) * 100) : 0;
 
+    // Filter out null/undefined/un-graded entries so average is computed ONLY over graded tasks
     const activitiesWithHw = monthActivities.filter(a => a.status === 'Present' && a.hwMarks !== undefined && a.hwMarks !== null);
     const averageHwScore = (() => {
       const validHw = activitiesWithHw.filter(a => !isNaN(Number(a.hwMarks)));

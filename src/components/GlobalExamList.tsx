@@ -239,158 +239,181 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
         </div>
       </div>
 
-      {/* Main Exams Ledger Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs text-slate-600">
-            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-bold uppercase text-slate-400 select-none">
-              <tr>
-                <th 
-                  onClick={() => handleSort('date')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
+      {/* Main Exams Ledger View - Stacked Cards */}
+      <div className="space-y-4">
+        {filteredExams.length > 0 ? (
+          <div className="space-y-4 flex flex-col">
+            {filteredExams.map((ex) => {
+              const student = studentMap.get(ex.studentSid);
+              const isAbsent = ex.status === 'Absent';
+              const scorePercentage = ex.status === 'Present' && ex.totalMarks > 0 
+                ? Math.round(((ex.obtainedMarks || 0) / ex.totalMarks) * 100)
+                : null;
+
+              let scoreGrade = { label: 'Absent', color: 'bg-slate-100 text-slate-600 border-slate-200', barGradient: 'bg-slate-300' };
+              let scoreBg = 'bg-gradient-to-r from-slate-50 to-slate-100/50 border-slate-200/80';
+              let pctBadge = 'bg-slate-100 text-slate-700 border-slate-200';
+
+              if (scorePercentage !== null) {
+                if (scorePercentage >= 80) {
+                  scoreGrade = { label: 'A+ (Excellent)', color: 'bg-emerald-600 text-white shadow-xs', barGradient: 'from-emerald-500 to-teal-400' };
+                  scoreBg = 'bg-gradient-to-r from-emerald-50/90 via-teal-50/40 to-emerald-100/40 border-emerald-200/90';
+                  pctBadge = 'bg-emerald-100/90 text-emerald-900 border-emerald-300 shadow-2xs';
+                } else if (scorePercentage >= 60) {
+                  scoreGrade = { label: 'B (Good)', color: 'bg-indigo-600 text-white shadow-xs', barGradient: 'from-indigo-500 to-violet-400' };
+                  scoreBg = 'bg-gradient-to-r from-indigo-50/90 via-violet-50/40 to-indigo-100/40 border-indigo-200/90';
+                  pctBadge = 'bg-indigo-100/90 text-indigo-900 border-indigo-300 shadow-2xs';
+                } else if (scorePercentage >= 40) {
+                  scoreGrade = { label: 'C (Average)', color: 'bg-amber-600 text-white shadow-xs', barGradient: 'from-amber-500 to-orange-400' };
+                  scoreBg = 'bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-100/40 border-amber-200/90';
+                  pctBadge = 'bg-amber-100/90 text-amber-900 border-amber-300 shadow-2xs';
+                } else {
+                  scoreGrade = { label: 'Needs Improvement', color: 'bg-rose-600 text-white shadow-xs', barGradient: 'from-rose-500 to-red-400' };
+                  scoreBg = 'bg-gradient-to-r from-rose-50/90 via-red-50/40 to-rose-100/40 border-rose-200/90';
+                  pctBadge = 'bg-rose-100/90 text-rose-900 border-rose-300 shadow-2xs';
+                }
+              }
+
+              return (
+                <div 
+                  key={ex.eid} 
+                  className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-indigo-300 transition-all relative group animate-fadeIn space-y-4"
                 >
-                  <div className="flex items-center gap-1">
-                    Exam Date {sortBy === 'date' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th 
-                  onClick={() => handleSort('name')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
-                >
-                  <div className="flex items-center gap-1">
-                    Student {sortBy === 'name' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th className="px-6 py-4 font-semibold font-display">HSC Batch</th>
-                <th className="px-6 py-4 font-semibold font-display">Exam Topic / Syllabus</th>
-                <th className="px-6 py-4 font-semibold font-display text-center">Status</th>
-                <th 
-                  onClick={() => handleSort('obtained')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    Marks Obtained {sortBy === 'obtained' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th 
-                  onClick={() => handleSort('percentage')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    Score % {sortBy === 'percentage' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th className="px-6 py-4 font-semibold font-display">Remarks & Notes</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-              {filteredExams.length > 0 ? (
-                filteredExams.map((ex) => {
-                  const student = studentMap.get(ex.studentSid);
-                  const isAbsent = ex.status === 'Absent';
-                  
-                  // Compute grade percentage color indicators
-                  const percentage = ex.totalMarks > 0 ? ((ex.obtainedMarks ?? 0) / ex.totalMarks) * 100 : 0;
-                  
-                  let pctBg = 'bg-slate-50 text-slate-500 border-slate-100';
-                  if (!isAbsent) {
-                    if (percentage >= 80) pctBg = 'bg-emerald-50 text-emerald-700 border-emerald-100';
-                    else if (percentage >= 50) pctBg = 'bg-indigo-50 text-indigo-700 border-indigo-100';
-                    else pctBg = 'bg-rose-50 text-rose-700 border-rose-100';
-                  }
+                  {/* Top Bar Header: EID, Student, Date, Status */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 rounded-xl shadow-2xs">
+                        {ex.eid}
+                      </span>
 
-                  return (
-                    <tr key={ex.eid} className="hover:bg-slate-50/50 transition-all">
-                      {/* Date */}
-                      <td className="px-6 py-4 whitespace-nowrap text-xs font-bold text-slate-500 font-mono">
-                        {ex.date}
-                      </td>
-
-                      {/* Student Name */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <button
-                          onClick={() => onSelectStudent(ex.studentSid)}
-                          className="text-left hover:text-indigo-600 focus:outline-hidden cursor-pointer"
-                        >
-                          <div className="font-bold text-slate-800">{student?.name || 'Unknown Student'}</div>
-                          <div className="text-[10px] font-bold text-slate-400 font-mono mt-0.5">{ex.studentSid}</div>
-                        </button>
-                      </td>
-
-                      {/* Batch */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-xs font-bold text-slate-600">{student?.hscBatch || 'N/A'}</span>
-                      </td>
-
-                      {/* Exam Topic */}
-                      <td className="px-6 py-4">
-                        <div className={`text-xs max-w-[220px] truncate ${isAbsent ? 'text-slate-350 italic font-normal' : 'font-bold text-slate-850'}`} title={ex.subjectAndTopic}>
-                          {ex.subjectAndTopic || 'N/A'}
-                        </div>
-                      </td>
-
-                      {/* Exam Status */}
-                      <td className="px-6 py-4 whitespace-nowrap text-center">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
-                          isAbsent 
-                            ? 'bg-rose-50 text-rose-600 border border-rose-100' 
-                            : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                        }`}>
-                          {isAbsent ? 'Absent' : 'Present'}
+                      <button
+                        onClick={() => onSelectStudent(ex.studentSid)}
+                        className="flex items-center gap-2 bg-indigo-50/80 hover:bg-indigo-100/80 px-3 py-1 rounded-xl border border-indigo-200/80 text-left transition-all group/btn cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-black text-indigo-950 group-hover/btn:text-indigo-600 transition-colors">
+                          {student?.name || 'Unknown Student'}
                         </span>
-                      </td>
+                        <span className="text-[10px] font-mono font-bold text-indigo-700 bg-white px-1.5 py-0.5 rounded border border-indigo-200">
+                          {ex.studentSid}
+                        </span>
+                      </button>
 
-                      {/* Marks Obtained / Total */}
-                      <td className="px-6 py-4 whitespace-nowrap text-center font-mono font-bold text-xs text-slate-800">
+                      <span className="text-xs font-black text-slate-700 bg-slate-100/90 px-3 py-1 rounded-xl border border-slate-200/80 font-mono flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                        {ex.date}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {scorePercentage !== null && (
+                        <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${scoreGrade.color}`}>
+                          {scoreGrade.label}
+                        </span>
+                      )}
+                      <span className={`px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border shadow-2xs ${
+                        isAbsent ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      }`}>
+                        {ex.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Main Exam Details & Scores Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    {/* Left: Subject & Topic (col-span-7) */}
+                    <div className="md:col-span-7 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 shrink-0">
+                          <ClipboardList className="w-4.5 h-4.5" />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Exam Topic / Syllabus</span>
+                      </div>
+                      <h4 className="font-display font-black text-slate-900 text-base leading-snug break-words pl-0.5">
                         {isAbsent ? (
-                          <span className="text-slate-350 italic">-</span>
+                          <span className="text-slate-400 italic font-medium">No Exam (Absent)</span>
                         ) : (
-                          <span>
-                            {ex.obtainedMarks} <span className="text-slate-400 font-normal">/ {ex.totalMarks}</span>
-                          </span>
+                          ex.subjectAndTopic
                         )}
-                      </td>
+                      </h4>
+                      <div className="text-xs text-slate-500 font-semibold flex items-center gap-2 pt-0.5">
+                        <span className="text-indigo-600 font-bold">{student?.college || 'Institution N/A'}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold">{student?.hscBatch || 'HSC'}</span>
+                      </div>
+                    </div>
 
-                      {/* Score % */}
-                      <td className="px-6 py-4 whitespace-nowrap text-center">
-                        {isAbsent ? (
-                          <span className="text-slate-350 font-mono italic">-</span>
-                        ) : (
-                          <span className={`inline-block px-2 py-0.5 border rounded-md font-mono font-bold text-xs ${pctBg}`}>
-                            {Math.round(percentage)}%
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Remarks & Notes */}
-                      <td className="px-6 py-4">
-                        <div className="text-xs text-slate-500 max-w-[200px] truncate" title={ex.remarks || ex.comment || ''}>
-                          {ex.remarks ? (
-                            <span className="font-semibold text-slate-700">{ex.remarks}</span>
-                          ) : ex.comment ? (
-                            <span className="italic">{ex.comment}</span>
-                          ) : (
-                            <span className="text-slate-300 italic">No notes</span>
+                    {/* Right: Score Box & Progress Bar (col-span-5) */}
+                    {!isAbsent && (
+                      <div className={`md:col-span-5 p-4 rounded-2xl border ${scoreBg} shadow-2xs space-y-2.5`}>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider block">Obtained Score</span>
+                            <div className="flex items-baseline gap-1.5 mt-0.5">
+                              <span className="text-2xl font-black text-slate-900 font-mono tracking-tight">
+                                {ex.obtainedMarks ?? 0}
+                              </span>
+                              <span className="text-xs font-bold text-slate-500 font-mono">
+                                / {ex.totalMarks} Total
+                              </span>
+                            </div>
+                          </div>
+                          {scorePercentage !== null && (
+                            <div className={`text-sm px-3.5 py-1.5 rounded-2xl font-black font-mono border ${pctBadge}`}>
+                              {scorePercentage}%
+                            </div>
                           )}
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400 font-medium">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Trophy className="w-8 h-8 text-slate-300" />
-                      <p className="text-sm text-slate-600 font-bold">No exam logs found matching criteria</p>
-                      <p className="text-xs text-slate-400">Try modifying your search or dropdown filters.</p>
+
+                        {/* Smart Progress Bar */}
+                        {scorePercentage !== null && (
+                          <div className="space-y-1">
+                            <div className="w-full bg-slate-200/80 rounded-full h-2 overflow-hidden p-0.5 shadow-inner">
+                              <div 
+                                className={`h-full rounded-full bg-gradient-to-r ${scoreGrade.barGradient} transition-all duration-700`}
+                                style={{ width: `${Math.min(100, Math.max(0, scorePercentage))}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Remarks & Notes Footer */}
+                  {(ex.remarks || ex.comment) && (
+                    <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      {ex.remarks && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Tag:</span>
+                          <span className="inline-flex items-center px-3 py-1 bg-purple-100 text-purple-900 rounded-xl text-xs font-black border border-purple-200/80 font-mono shadow-2xs">
+                            <Sparkles className="w-3 h-3 text-purple-600 mr-1" />
+                            {ex.remarks}
+                          </span>
+                        </div>
+                      )}
+                      {ex.comment && (
+                        <p className="text-xs text-slate-800 font-semibold italic bg-slate-50 p-3 rounded-2xl border border-slate-200/80 leading-relaxed flex-grow">
+                          "{ex.comment}"
+                        </p>
+                      )}
                     </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-16 text-center text-slate-400 bg-white rounded-3xl border border-slate-200/80 space-y-3">
+            <div className="p-4 bg-slate-100 rounded-2xl w-14 h-14 flex items-center justify-center mx-auto text-slate-400">
+              <Trophy className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-slate-700 font-extrabold">No exam logs found matching criteria</p>
+              <p className="text-xs text-slate-400">Try modifying your search or dropdown filters.</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
