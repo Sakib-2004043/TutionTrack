@@ -1,9 +1,0 @@
-{
-  "/api/students/route": "app/api/students/route.js",
-  "/api/activities/route": "app/api/activities/route.js",
-  "/api/exams/route": "app/api/exams/route.js",
-  "/api/payments/route": "app/api/payments/route.js",
-  "/api/students/[sid]/route": "app/api/students/[sid]/route.js",
-  "/page": "app/page.js",
-  "/students/page": "app/students/page.js"
-}
