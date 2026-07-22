@@ -17,7 +17,6 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
     if (value === undefined || value === null) {
       return 'N/A';
     }
-
     return value.toFixed(2);
   };
 
@@ -101,7 +100,6 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
         }
 
         if (comparison === 0) {
-          // Stable fallback sorting
           return new Date(b.date).getTime() - new Date(a.date).getTime();
         }
 
@@ -260,163 +258,204 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
         </div>
       </div>
 
-      {/* Main Records Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs text-slate-600">
-            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-bold uppercase text-slate-400 select-none">
-              <tr>
-                <th
-                  onClick={() => handleSort('date')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
-                >
-                  <div className="flex items-center gap-1">
-                    Date {sortBy === 'date' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('name')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
-                >
-                  <div className="flex items-center gap-1">
-                    Student {sortBy === 'name' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th className="px-6 py-4 font-semibold font-display">Batch & Subject</th>
-                <th className="px-6 py-4 font-semibold font-display">Attendance</th>
-                <th className="px-6 py-4 font-semibold font-display">Subject / Topic Covered</th>
-                <th
-                  onClick={() => handleSort('hw')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    HW Marks {sortBy === 'hw' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('cw')}
-                  className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    CW Marks {sortBy === 'cw' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
-                  </div>
-                </th>
-                <th className="px-6 py-4 font-semibold font-display">Remarks / Comment</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-              {filteredActivities.length > 0 ? (
-                filteredActivities.map((act) => {
-                  const student = studentMap.get(act.studentSid);
-                  const isAbsent = act.status === 'Absent';
-
-                  return (
-                    <tr key={act.aid} className="hover:bg-indigo-50/30 transition-all border-b border-slate-100">
-                      {/* Date */}
-                      <td className="px-6 py-4 whitespace-nowrap text-xs font-black text-slate-800 font-mono">
-                        {act.date}
-                      </td>
-
-                      {/* Student Name */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <button
-                          onClick={() => onSelectStudent(act.studentSid)}
-                          className="text-left hover:text-indigo-600 focus:outline-hidden cursor-pointer group"
-                        >
-                          <div className="font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">{student?.name || 'Unknown Student'}</div>
-                          <div className="text-[10px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-mono mt-0.5 inline-block border border-indigo-100">ID : {act.studentSid}</div>
-                        </button>
-                      </td>
-
-                      {/* Batch & Subject */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-extrabold text-slate-800">{formatBatch(student?.hscBatch)}</div>
-                        <div className="text-[10px] text-slate-500 font-semibold mt-0.5">{student?.subject || 'N/A'}</div>
-                      </td>
-
-                      {/* Attendance */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xs ${isAbsent
-                          ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                          }`}>
-                          {isAbsent ? (
-                            <>
-                              <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                              Absent
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                              Present
-                            </>
-                          )}
-                        </span>
-                      </td>
-
-                      {/* Subject / Topic */}
-                      <td className="px-6 py-4">
-                        <div className={`text-xs max-w-[200px] truncate ${isAbsent ? 'text-slate-400 italic font-medium' : 'font-extrabold text-slate-900'}`} title={act.subjectTuitioned}>
-                          {act.subjectTuitioned || 'N/A'}
-                        </div>
-                      </td>
-
-                      {/* HW Marks */}
-                      <td className="px-6 py-4 whitespace-nowrap text-center">
-                        {isAbsent ? (
-                          <span className="text-slate-300 italic font-mono">-</span>
-                        ) : act.hwMarks !== undefined && act.hwMarks !== null ? (
-                          <span className="px-2.5 py-1 bg-indigo-100/80 text-indigo-900 font-mono font-black text-xs rounded-xl border border-indigo-200/80 shadow-2xs inline-block">
-                            {formatMark(act.hwMarks)}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 italic text-[11px] font-medium">Not graded</span>
-                        )}
-                      </td>
-
-                      {/* CW Marks */}
-                      <td className="px-6 py-4 whitespace-nowrap text-center">
-                        {isAbsent ? (
-                          <span className="text-slate-300 italic font-mono">-</span>
-                        ) : act.cwMarks !== undefined && act.cwMarks !== null ? (
-                          <span className="px-2.5 py-1 bg-amber-100/80 text-amber-900 font-mono font-black text-xs rounded-xl border border-amber-200/80 shadow-2xs inline-block">
-                            {formatMark(act.cwMarks)}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 italic text-[11px] font-medium">Not graded</span>
-                        )}
-                      </td>
-
-                      {/* Comment */}
-                      <td className="px-6 py-4 align-top">
-                        {act.comment ? (
-                          <p
-                            className="text-xs text-slate-700 font-medium leading-relaxed break-words whitespace-normal line-clamp-3 max-w-[220px]"
-                            title={act.comment}
-                          >
-                            {act.comment}
-                          </p>
-                        ) : (
-                          <span className="text-slate-300 italic font-normal text-xs">No comment recorded</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={8} className="px-6 py-12 text-center text-slate-400 font-medium">
-                    <div className="flex flex-col items-center justify-center space-y-2">
-                      <Clock className="w-8 h-8 text-slate-300" />
-                      <p className="text-sm text-slate-600 font-bold">No daily logs found matching criteria</p>
-                      <p className="text-xs text-slate-400">Try modifying your search or dropdown filters.</p>
-                    </div>
-                  </td>
-                </tr>
+      {/* Sort Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+        <span className="text-xs font-bold text-slate-500 font-mono">
+          Showing {filteredActivities.length} daily logs
+        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[10px] font-extrabold uppercase text-slate-400 mr-1 font-mono">Sort by:</span>
+          {(['date', 'name', 'hw', 'cw'] as const).map((field) => (
+            <button
+              key={field}
+              onClick={() => handleSort(field)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer border ${
+                sortBy === field
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              <span>
+                {field === 'date' ? 'Date' : field === 'name' ? 'Student' : field === 'hw' ? 'HW Marks' : 'CW Marks'}
+              </span>
+              {sortBy === field && (
+                <ArrowUpDown className="w-3 h-3" />
               )}
-            </tbody>
-          </table>
+            </button>
+          ))}
         </div>
+      </div>
+
+      {/* Main Responsive Cards View */}
+      <div className="space-y-4">
+        {filteredActivities.length > 0 ? (
+          <div className="space-y-4 flex flex-col">
+            {filteredActivities.map((act) => {
+              const student = studentMap.get(act.studentSid);
+              const isAbsent = act.status === 'Absent';
+
+              return (
+                <div
+                  key={act.aid}
+                  className={`bg-white/95 backdrop-blur-xl border rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-md transition-all relative group animate-fadeIn space-y-4 ${
+                    isAbsent
+                      ? 'border-rose-200/90 hover:border-rose-300'
+                      : 'border-slate-200/90 hover:border-indigo-300'
+                  }`}
+                >
+                  {/* Top Bar Header: AID, Student Link, Date, Attendance Status */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 rounded-xl shadow-2xs">
+                        {act.aid}
+                      </span>
+
+                      <button
+                        onClick={() => onSelectStudent(act.studentSid)}
+                        className="flex items-center gap-2 bg-indigo-50/80 hover:bg-indigo-100/80 px-3 py-1 rounded-xl border border-indigo-200/80 text-left transition-all group/btn cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 text-indigo-600" />
+                        <span className="text-xs font-black text-indigo-950 group-hover/btn:text-indigo-600 transition-colors">
+                          {student?.name || 'Unknown Student'}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-indigo-700 bg-white px-1.5 py-0.5 rounded border border-indigo-200">
+                          ID : {act.studentSid}
+                        </span>
+                      </button>
+
+                      <span className="text-xs font-black text-slate-700 bg-slate-100/90 px-3 py-1 rounded-xl border border-slate-200/80 font-mono flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                        {act.date}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className={`px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border shadow-2xs flex items-center gap-1.5 ${
+                        isAbsent 
+                          ? 'bg-rose-100 text-rose-800 border-rose-300' 
+                          : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      }`}>
+                        {isAbsent ? (
+                          <>
+                            <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                            Absent
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            Present
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Main Details Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    
+                    {/* Left Column: Subject & Topic Covered (col-span-7) */}
+                    <div className="md:col-span-7 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 shrink-0">
+                          <BookOpen className="w-4.5 h-4.5" />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Topic / Lesson Covered</span>
+                      </div>
+
+                      <h4 className="font-display font-black text-slate-900 text-base leading-snug break-words pl-0.5">
+                        {isAbsent ? (
+                          <span className="text-slate-400 italic font-medium">No Lesson (Absent)</span>
+                        ) : (
+                          act.subjectTuitioned || 'General Study Session'
+                        )}
+                      </h4>
+
+                      {/* Elementwise Colorful Badges */}
+                      <div className="flex items-center gap-2 flex-wrap pt-1">
+                        <span className="bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 font-mono text-[11px] font-bold">
+                          {formatBatch(student?.hscBatch)}
+                        </span>
+                        {student?.subject && (
+                          <span className="bg-violet-100 text-violet-900 px-2.5 py-1 rounded-lg border border-violet-200 font-bold text-[11px]">
+                            {student.subject}
+                          </span>
+                        )}
+                        {student?.college && (
+                          <span className="bg-sky-100 text-sky-900 px-2.5 py-1 rounded-lg border border-sky-200 font-bold text-[11px]">
+                            {student.college}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right Column: HW & CW Marks Boxes (col-span-5) */}
+                    {!isAbsent ? (
+                      <div className="md:col-span-5 grid grid-cols-2 gap-3">
+                        {/* HW Score Card */}
+                        <div className="bg-gradient-to-br from-indigo-50 via-indigo-50/70 to-violet-50/50 p-3.5 rounded-2xl border border-indigo-200/90 shadow-2xs space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-black text-indigo-700 uppercase tracking-wider block">HW Marks</span>
+                            <Award className="w-3.5 h-3.5 text-indigo-500" />
+                          </div>
+                          <div className="text-xl font-black text-indigo-950 font-mono">
+                            {formatMark(act.hwMarks)}
+                          </div>
+                          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100/90 text-indigo-900 border border-indigo-300 font-mono">
+                            Homework
+                          </span>
+                        </div>
+
+                        {/* CW Score Card */}
+                        <div className="bg-gradient-to-br from-amber-50 via-amber-50/70 to-orange-50/50 p-3.5 rounded-2xl border border-amber-200/90 shadow-2xs space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-black text-amber-700 uppercase tracking-wider block">CW Marks</span>
+                            <GraduationCap className="w-3.5 h-3.5 text-amber-500" />
+                          </div>
+                          <div className="text-xl font-black text-amber-950 font-mono">
+                            {formatMark(act.cwMarks)}
+                          </div>
+                          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100/90 text-amber-900 border border-amber-300 font-mono">
+                            Classwork
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="md:col-span-5 bg-rose-50/60 p-4 rounded-2xl border border-rose-200/80 text-rose-800 text-xs font-bold text-center">
+                        Student was absent for this daily session
+                      </div>
+                    )}
+
+                  </div>
+
+                  {/* Comment & Remarks Footer */}
+                  {act.comment && (
+                    <div className="pt-3 border-t border-slate-100">
+                      <div className="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/80 flex items-start gap-2.5">
+                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider bg-slate-200/90 px-2 py-0.5 rounded-md font-mono shrink-0">
+                          Teacher Note
+                        </span>
+                        <p className="text-xs text-slate-800 font-semibold italic leading-relaxed">
+                          "{act.comment}"
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-16 text-center text-slate-400 bg-white rounded-3xl border border-slate-200/80 space-y-3">
+            <div className="p-4 bg-slate-100 rounded-2xl w-14 h-14 flex items-center justify-center mx-auto text-slate-400">
+              <Clock className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm text-slate-700 font-extrabold">No daily logs found matching criteria</p>
+              <p className="text-xs text-slate-400">Try modifying your search or dropdown filters.</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
