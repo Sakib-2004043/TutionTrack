@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Student, Activity } from '../types';
-import { 
-  Calendar, Users, BookOpen, Clock, CheckCircle2, XCircle, Search, 
+import {
+  Calendar, Users, BookOpen, Clock, CheckCircle2, XCircle, Search,
   ArrowUpDown, Filter, GraduationCap, Award, Percent, ClipboardList
 } from 'lucide-react';
 import { formatBatch } from '../utils/formatBatch';
@@ -64,11 +64,11 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
         const search = searchTerm.toLowerCase();
 
         // Search term matching
-        const matchesSearch = 
-          name.includes(search) || 
-          sid.includes(search) || 
-          sub.includes(search) || 
-          comment.includes(search) || 
+        const matchesSearch =
+          name.includes(search) ||
+          sid.includes(search) ||
+          sub.includes(search) ||
+          comment.includes(search) ||
           act.date.includes(search);
 
         // Student dropdown filter
@@ -120,12 +120,12 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
     const attendanceRate = Math.round((presentCount / total) * 100);
 
     const hwValid = present.filter(a => a.hwMarks !== undefined && a.hwMarks !== null);
-    const avgHw = hwValid.length > 0 
+    const avgHw = hwValid.length > 0
       ? Math.round((hwValid.reduce((sum, a) => sum + (a.hwMarks || 0), 0) / hwValid.length) * 100) / 100
       : 0;
 
     const cwValid = present.filter(a => a.cwMarks !== undefined && a.cwMarks !== null);
-    const avgCw = cwValid.length > 0 
+    const avgCw = cwValid.length > 0
       ? Math.round((cwValid.reduce((sum, a) => sum + (a.cwMarks || 0), 0) / cwValid.length) * 100) / 100
       : 0;
 
@@ -202,7 +202,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
               className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-100 focus:bg-white transition-all"
             />
             {searchTerm && (
-              <button 
+              <button
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
               >
@@ -221,7 +221,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
             >
               <option value="ALL">All Students</option>
               {students.map(s => (
-                <option key={s.sid} value={s.sid}>{s.name} ({s.sid})</option>
+                <option key={s.sid} value={s.sid}>{s.name} (ID : {s.sid})</option>
               ))}
             </select>
           </div>
@@ -266,7 +266,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
           <table className="w-full border-collapse text-left text-xs text-slate-600">
             <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-bold uppercase text-slate-400 select-none">
               <tr>
-                <th 
+                <th
                   onClick={() => handleSort('date')}
                   className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
                 >
@@ -274,7 +274,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                     Date {sortBy === 'date' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
                   </div>
                 </th>
-                <th 
+                <th
                   onClick={() => handleSort('name')}
                   className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display"
                 >
@@ -285,7 +285,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                 <th className="px-6 py-4 font-semibold font-display">Batch & Subject</th>
                 <th className="px-6 py-4 font-semibold font-display">Attendance</th>
                 <th className="px-6 py-4 font-semibold font-display">Subject / Topic Covered</th>
-                <th 
+                <th
                   onClick={() => handleSort('hw')}
                   className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
                 >
@@ -293,7 +293,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                     HW Marks {sortBy === 'hw' && <ArrowUpDown className="w-3 h-3 text-indigo-500" />}
                   </div>
                 </th>
-                <th 
+                <th
                   onClick={() => handleSort('cw')}
                   className="px-6 py-4 cursor-pointer hover:bg-slate-100 hover:text-slate-700 transition-all font-semibold font-display text-center"
                 >
@@ -309,7 +309,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                 filteredActivities.map((act) => {
                   const student = studentMap.get(act.studentSid);
                   const isAbsent = act.status === 'Absent';
-                  
+
                   return (
                     <tr key={act.aid} className="hover:bg-indigo-50/30 transition-all border-b border-slate-100">
                       {/* Date */}
@@ -324,7 +324,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                           className="text-left hover:text-indigo-600 focus:outline-hidden cursor-pointer group"
                         >
                           <div className="font-extrabold text-slate-900 group-hover:text-indigo-600 transition-colors">{student?.name || 'Unknown Student'}</div>
-                          <div className="text-[10px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-mono mt-0.5 inline-block border border-indigo-100">{act.studentSid}</div>
+                          <div className="text-[10px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-mono mt-0.5 inline-block border border-indigo-100">ID : {act.studentSid}</div>
                         </button>
                       </td>
 
@@ -336,11 +336,10 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
 
                       {/* Attendance */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xs ${
-                          isAbsent 
-                            ? 'bg-rose-100 text-rose-800 border border-rose-200' 
-                            : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                        }`}>
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xs ${isAbsent
+                          ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          }`}>
                           {isAbsent ? (
                             <>
                               <XCircle className="w-3.5 h-3.5 text-rose-600" />

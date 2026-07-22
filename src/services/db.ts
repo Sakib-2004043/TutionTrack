@@ -8,11 +8,11 @@ export async function connectMongoDB(): Promise<Db> {
     return mongoDb;
   }
 
-  const rawMongoUrl = process.env.MONGO_URI || process.env.MONGO_URL || process.env.MONGODB_URI;
+  const rawMongoUrl = process.env.MONGO_COMPASS_URI;
   const mongoUrl = rawMongoUrl ? rawMongoUrl.trim() : null;
 
   if (!mongoUrl) {
-    throw new Error('MONGO_URI, MONGO_URL, or MONGODB_URI environment variable is required.');
+    throw new Error('MONGO_COMPASS_URI environment variable is required.');
   }
 
   console.log('Connecting to MongoDB...');

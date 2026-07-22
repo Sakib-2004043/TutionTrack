@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
-  GraduationCap, Database, RefreshCw, BarChart3, Users, 
+  GraduationCap, RefreshCw, BarChart3, Users, 
   CalendarCheck, Trophy, CreditCard, Terminal, HardDrive
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -84,13 +84,13 @@ export default function NavigationHeader() {
             })}
           </div>
 
-          {/* Refresh database state button */}
+          {/* Refresh Page Button */}
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={handleRefresh}
             disabled={isRefreshing}
             className="p-2.5 text-slate-500 hover:text-indigo-600 bg-white hover:bg-indigo-50/50 rounded-2xl border border-slate-200/80 transition-all disabled:opacity-50 cursor-pointer shadow-xs hover:border-indigo-200"
-            title="Refresh database connection & data"
+            title="Refresh database connection & page data"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-indigo-600' : ''}`} />
           </motion.button>

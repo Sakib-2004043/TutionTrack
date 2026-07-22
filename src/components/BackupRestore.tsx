@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { 
   Download, Upload, CheckCircle2, AlertTriangle, ShieldCheck, 
-  FileJson, Clock, RefreshCw, Layers, Database, ArrowRight
+  FileJson, Clock, RefreshCw, Layers, Database, ArrowRight, 
+  CloudUpload, CloudDownload, Server, Globe, Wifi, WifiOff, X, Activity
 } from 'lucide-react';
 
 interface BackupRestoreProps {
@@ -14,6 +15,27 @@ interface BackupRestoreProps {
   paymentsCount: number;
 }
 
+interface ConnectionStatus {
+  connected: boolean;
+  databaseType?: string;
+  database?: string;
+  collections?: string[];
+  counts?: Record<string, number>;
+  latencyMs?: number;
+  error?: string;
+  checkedAt?: string;
+}
+
+interface ModalNotification {
+  title: string;
+  type: 'success' | 'error' | 'info';
+  message: string;
+  sourceDb?: string;
+  targetDb?: string;
+  summary?: Record<string, number>;
+  details?: any;
+}
+
 export default function BackupRestore({
   onBackup,
   onRestore,
@@ -23,14 +45,28 @@ export default function BackupRestore({
   examsCount,
   paymentsCount
 }: BackupRestoreProps) {
+  // Drag & drop file restore states
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsedData, setParsedData] = useState<any | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [restoreStatus, setRestoreStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [restoring, setRestoring] = useState(false);
-  
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Connection check states
+  const [checkingLocal, setCheckingLocal] = useState(false);
+  const [localStatus, setLocalStatus] = useState<ConnectionStatus | null>(null);
+
+  const [checkingAtlas, setCheckingAtlas] = useState(false);
+  const [atlasStatus, setAtlasStatus] = useState<ConnectionStatus | null>(null);
+
+  // Overwrite states
+  const [syncingToAtlas, setSyncingToAtlas] = useState(false);
+  const [syncingToLocal, setSyncingToLocal] = useState(false);
+
+  // Detailed modal window state
+  const [activeModal, setActiveModal] = useState<ModalNotification | null>(null);
 
   // Drag and drop event handlers
   const handleDrag = (e: React.DragEvent) => {
@@ -60,15 +96,12 @@ export default function BackupRestore({
       try {
         const text = e.target?.result as string;
         const json = JSON.parse(text);
-        
-        // Basic validation of the backup format
         if (!json || typeof json !== 'object') {
           throw new Error("Invalid JSON format. Backup should be an object.");
         }
         if (!Array.isArray(json.students)) {
-          throw new Error("Missing 'students' array in backup file. This field is required.");
+          throw new Error("Missing 'students' array in backup file.");
         }
-
         setParsedData(json);
       } catch (err: any) {
         setParseError(`JSON Parse Error: ${err.message}`);
@@ -82,7 +115,6 @@ export default function BackupRestore({
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       processFile(e.dataTransfer.files[0]);
     }
@@ -101,11 +133,8 @@ export default function BackupRestore({
 
   const handleRestoreClick = async () => {
     if (!parsedData) return;
-    
-    const confirmMessage = "⚠️ WARNING: Restoring this backup will overwrite ALL current student profiles, lesson trackings, exams, and payment logs in the system. This cannot be undone. Are you sure you want to proceed?";
-    if (!window.confirm(confirmMessage)) {
-      return;
-    }
+    const confirmMessage = "⚠️ WARNING: Restoring this backup will overwrite ALL current student profiles, lesson trackings, exams, and payment logs in the system. Are you sure you want to proceed?";
+    if (!window.confirm(confirmMessage)) return;
 
     setRestoring(true);
     setRestoreStatus(null);
@@ -116,7 +145,6 @@ export default function BackupRestore({
           type: 'success',
           message: response.message || "All records have been successfully restored!"
         });
-        // Clear file input
         setSelectedFile(null);
         setParsedData(null);
       } else {
@@ -135,22 +163,414 @@ export default function BackupRestore({
     }
   };
 
+  // 1. Check Local DB connection button handler
+  const handleCheckLocal = async () => {
+    setCheckingLocal(true);
+    try {
+      const res = await fetch('/api/check-local', { cache: 'no-store' });
+      const data: ConnectionStatus = await res.json();
+      setLocalStatus(data);
+      if (data.connected) {
+        setActiveModal({
+          title: 'Local MongoDB Compass Connected',
+          type: 'success',
+          message: `Successfully connected to local database "${data.database}" in ${data.latencyMs}ms.`,
+          summary: data.counts,
+          details: data
+        });
+      } else {
+        setActiveModal({
+          title: 'Local Database Connection Failed',
+          type: 'error',
+          message: data.error || 'Unable to connect to Local MongoDB Compass.',
+          details: data
+        });
+      }
+    } catch (err: any) {
+      const failStatus: ConnectionStatus = { connected: false, error: err.message };
+      setLocalStatus(failStatus);
+      setActiveModal({
+        title: 'Local DB Connection Error',
+        type: 'error',
+        message: err.message || 'Network request failed while testing local connection.',
+        details: failStatus
+      });
+    } finally {
+      setCheckingLocal(false);
+    }
+  };
+
+  // 2. Check Global Atlas DB connection button handler
+  const handleCheckAtlas = async () => {
+    setCheckingAtlas(true);
+    try {
+      const res = await fetch('/api/check-atlas', { cache: 'no-store' });
+      const data: ConnectionStatus = await res.json();
+      setAtlasStatus(data);
+      if (data.connected) {
+        setActiveModal({
+          title: 'Global MongoDB Atlas Connected',
+          type: 'success',
+          message: `Successfully connected to cloud database "${data.database}" in ${data.latencyMs}ms.`,
+          summary: data.counts,
+          details: data
+        });
+      } else {
+        setActiveModal({
+          title: 'Global Atlas Connection Failed',
+          type: 'error',
+          message: data.error || 'Unable to connect to Global MongoDB Atlas.',
+          details: data
+        });
+      }
+    } catch (err: any) {
+      const failStatus: ConnectionStatus = { connected: false, error: err.message };
+      setAtlasStatus(failStatus);
+      setActiveModal({
+        title: 'Global Atlas Connection Error',
+        type: 'error',
+        message: err.message || 'Network request failed while testing Atlas connection.',
+        details: failStatus
+      });
+    } finally {
+      setCheckingAtlas(false);
+    }
+  };
+
+  // 3. Overwrite Global Atlas WITH Local Compass Data (Local ➔ Global)
+  const handleSyncToAtlasClick = async () => {
+    const confirmMsg =
+      "⚠️ OVERWRITE GLOBAL ATLAS WITH LOCAL DATA?\n\n" +
+      "This will wipe your cloud MongoDB Atlas database collections and replace them entirely with data from your local MongoDB Compass database.\n\n" +
+      "Source (Local): MONGO_COMPASS_URI\n" +
+      "Target (Global): MONGODB_ATLAS_URI\n\n" +
+      "Are you sure you want to proceed?";
+    if (!window.confirm(confirmMsg)) return;
+
+    setSyncingToAtlas(true);
+    try {
+      const res = await fetch('/api/sync-to-atlas', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setActiveModal({
+          title: 'Overwrite Global Atlas Failed',
+          type: 'error',
+          message: data.error || 'Failed to overwrite Global Atlas database.',
+          details: data
+        });
+      } else {
+        setActiveModal({
+          title: 'Global Atlas Database Overwritten!',
+          type: 'success',
+          message: data.message,
+          sourceDb: data.sourceDatabase,
+          targetDb: data.targetDatabase,
+          summary: data.summary,
+          details: data
+        });
+      }
+    } catch (err: any) {
+      setActiveModal({
+        title: 'Overwrite Atlas Error',
+        type: 'error',
+        message: err.message || 'Network error during Atlas synchronization.'
+      });
+    } finally {
+      setSyncingToAtlas(false);
+    }
+  };
+
+  // 4. Overwrite Local Compass WITH Global Atlas Data (Global ➔ Local)
+  const handleSyncToLocalClick = async () => {
+    const confirmMsg =
+      "⚠️ OVERWRITE LOCAL COMPASS WITH GLOBAL ATLAS DATA?\n\n" +
+      "This will wipe your local MongoDB Compass database collections and replace them entirely with data from your remote MongoDB Atlas database.\n\n" +
+      "Source (Global): MONGODB_ATLAS_URI\n" +
+      "Target (Local): MONGO_COMPASS_URI\n\n" +
+      "Are you sure you want to proceed?";
+    if (!window.confirm(confirmMsg)) return;
+
+    setSyncingToLocal(true);
+    try {
+      const res = await fetch('/api/sync-to-local', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setActiveModal({
+          title: 'Overwrite Local Compass Failed',
+          type: 'error',
+          message: data.error || 'Failed to overwrite Local Compass database.',
+          details: data
+        });
+      } else {
+        setActiveModal({
+          title: 'Local Compass Database Overwritten!',
+          type: 'success',
+          message: data.message,
+          sourceDb: data.sourceDatabase,
+          targetDb: data.targetDatabase,
+          summary: data.summary,
+          details: data
+        });
+      }
+    } catch (err: any) {
+      setActiveModal({
+        title: 'Overwrite Local Error',
+        type: 'error',
+        message: err.message || 'Network error during Local synchronization.'
+      });
+    } finally {
+      setSyncingToLocal(false);
+    }
+  };
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto w-full animate-fadeIn" id="backup-restore-portability-view">
+    <div className="space-y-6 max-w-5xl mx-auto w-full animate-fadeIn" id="backup-restore-portability-view">
       
-      {/* Title block */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-3xs space-y-3">
+      {/* Header Banner */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-3xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-            <Layers className="w-5 h-5" />
+          <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
+            <Layers className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-display font-bold text-slate-900">Data Portability & Local Backups</h2>
-            <p className="text-xs text-slate-500 font-medium">Download complete database exports locally as JSON, or restore older system states instantly.</p>
+            <h2 className="text-xl font-display font-bold text-slate-900">Database Operations & Synchronization Center</h2>
+            <p className="text-xs text-slate-500 font-medium">Verify live database connections, download JSON ledger snapshots, or perform 1-click database overwrites.</p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">Storage Engine:</span>
+          <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full font-bold font-mono border border-slate-200">
+            MongoDB Dual-Engine
+          </span>
         </div>
       </div>
 
+      {/* SECTION 1: Connection Test Controls (2 Buttons for Local and Global DB) */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Server className="w-4 h-4 text-indigo-600" />
+            <h3 className="font-display font-bold text-slate-800 text-sm">Database Connection Diagnostics</h3>
+          </div>
+          <span className="text-[11px] text-slate-400 font-semibold font-mono">Test live URIs from .env</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          {/* Button 1: Check Local DB Connection */}
+          <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Database className="w-4 h-4 text-indigo-600" />
+                  <span className="text-xs font-bold text-slate-800">Local DB (Compass)</span>
+                </div>
+
+                {/* Status Badge */}
+                {localStatus ? (
+                  localStatus.connected ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Connected ({localStatus.database})
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                      <WifiOff className="w-3 h-3" />
+                      Disconnected
+                    </span>
+                  )
+                ) : (
+                  <span className="text-[11px] font-bold text-slate-400 bg-slate-200/70 px-2 py-0.5 rounded-full font-mono">
+                    Not Checked
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 font-mono truncate">
+                URI: MONGO_COMPASS_URI
+              </p>
+            </div>
+
+            <button
+              onClick={handleCheckLocal}
+              disabled={checkingLocal}
+              className="w-full py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer hover:border-slate-400 active:scale-98"
+            >
+              {checkingLocal ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                  Testing Local Connection...
+                </>
+              ) : (
+                <>
+                  <Wifi className="w-3.5 h-3.5 text-indigo-600" />
+                  Test Local DB Connection
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Button 2: Check Global Atlas DB Connection */}
+          <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-3 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-violet-600" />
+                  <span className="text-xs font-bold text-slate-800">Global DB (Atlas)</span>
+                </div>
+
+                {/* Status Badge */}
+                {atlasStatus ? (
+                  atlasStatus.connected ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Connected ({atlasStatus.database})
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                      <WifiOff className="w-3 h-3" />
+                      Disconnected
+                    </span>
+                  )
+                ) : (
+                  <span className="text-[11px] font-bold text-slate-400 bg-slate-200/70 px-2 py-0.5 rounded-full font-mono">
+                    Not Checked
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-500 font-mono truncate">
+                URI: MONGODB_ATLAS_URI
+              </p>
+            </div>
+
+            <button
+              onClick={handleCheckAtlas}
+              disabled={checkingAtlas}
+              className="w-full py-2.5 px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer hover:border-slate-400 active:scale-98"
+            >
+              {checkingAtlas ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-violet-600" />
+                  Testing Global Atlas Connection...
+                </>
+              ) : (
+                <>
+                  <Globe className="w-3.5 h-3.5 text-violet-600" />
+                  Test Global DB Connection
+                </>
+              )}
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      {/* SECTION 2: 1-Click Database Overwrite Controls (2 Buttons: Local->Global & Global->Local) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        {/* Overwrite Card 1: Local Compass -> Global Atlas */}
+        <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-2xl border border-indigo-900/50 shadow-md text-white flex flex-col justify-between space-y-5">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="p-2 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-500/30">
+                <CloudUpload className="w-5 h-5" />
+              </span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full border border-indigo-500/30">
+                Local ➔ Global
+              </span>
+            </div>
+
+            <div>
+              <h3 className="font-display font-bold text-white text-base">Overwrite Global Atlas</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mt-1">
+                Wipes all collections on <code className="text-indigo-300 bg-slate-800 px-1 rounded font-mono">MONGODB_ATLAS_URI</code> and replaces them with live data from your local Compass database (<code className="text-indigo-300 bg-slate-800 px-1 rounded font-mono">MONGO_COMPASS_URI</code>).
+              </p>
+            </div>
+
+            <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/80 text-[11px] space-y-1 font-mono text-slate-300">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Source:</span>
+                <span className="font-bold text-indigo-400">Local Compass</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Target:</span>
+                <span className="font-bold text-violet-400">MongoDB Atlas</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleSyncToAtlasClick}
+            disabled={syncingToAtlas}
+            className="w-full py-3.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg cursor-pointer hover:shadow-indigo-500/25 active:scale-98"
+          >
+            {syncingToAtlas ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                Overwriting Global Atlas DB...
+              </>
+            ) : (
+              <>
+                <CloudUpload className="w-4 h-4" />
+                Overwrite Global Atlas with Local Data
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Overwrite Card 2: Global Atlas -> Local Compass */}
+        <div className="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 p-6 rounded-2xl border border-emerald-900/50 shadow-md text-white flex flex-col justify-between space-y-5">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="p-2 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-500/30">
+                <CloudDownload className="w-5 h-5" />
+              </span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">
+                Global ➔ Local
+              </span>
+            </div>
+
+            <div>
+              <h3 className="font-display font-bold text-white text-base">Overwrite Local Compass</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mt-1">
+                Wipes all collections on <code className="text-emerald-300 bg-slate-800 px-1 rounded font-mono">MONGO_COMPASS_URI</code> and replaces them with cloud data fetched from MongoDB Atlas (<code className="text-emerald-300 bg-slate-800 px-1 rounded font-mono">MONGODB_ATLAS_URI</code>).
+              </p>
+            </div>
+
+            <div className="bg-slate-900/80 p-3 rounded-xl border border-slate-800/80 text-[11px] space-y-1 font-mono text-slate-300">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Source:</span>
+                <span className="font-bold text-violet-400">MongoDB Atlas</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Target:</span>
+                <span className="font-bold text-emerald-400">Local Compass</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleSyncToLocalClick}
+            disabled={syncingToLocal}
+            className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg cursor-pointer hover:shadow-emerald-500/25 active:scale-98"
+          >
+            {syncingToLocal ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                Overwriting Local Compass DB...
+              </>
+            ) : (
+              <>
+                <CloudDownload className="w-4 h-4" />
+                Overwrite Local Compass with Global Data
+              </>
+            )}
+          </button>
+        </div>
+
+      </div>
+
+      {/* SECTION 3: JSON File Backup & Restore Panels */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Panel 1: Create Backup */}
@@ -163,14 +583,13 @@ export default function BackupRestore({
               <h3 className="font-display font-bold text-slate-800 text-sm">Download Local Backup File</h3>
             </div>
             
-            <p className="text-xs text-slate-500 leading-relaxed font-sans">
-              Keep offline copies of your student ledger. Backups capture all current student profiles, lesson tracking details, examination logs, and financial records in standard lightweight JSON format.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Export an offline JSON backup containing all current student records, activity tracking, logs, and financial transactions.
             </p>
 
-            {/* Snapshot metrics */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100/50 space-y-3.5">
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Current Ledger Snapshot</span>
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                 <div className="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-100">
                   <span className="text-slate-500">Students:</span>
                   <span className="font-bold text-slate-800">{studentsCount}</span>
@@ -180,7 +599,7 @@ export default function BackupRestore({
                   <span className="font-bold text-slate-800">{activitiesCount}</span>
                 </div>
                 <div className="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-100">
-                  <span className="text-slate-500">Exams Log:</span>
+                  <span className="text-slate-500">Exams:</span>
                   <span className="font-bold text-slate-800">{examsCount}</span>
                 </div>
                 <div className="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-100">
@@ -193,10 +612,10 @@ export default function BackupRestore({
 
           <button
             onClick={onBackup}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer hover:shadow-sm"
+            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            Generate & Download JSON Backup
+            Generate JSON Backup File
           </button>
         </div>
 
@@ -211,10 +630,9 @@ export default function BackupRestore({
             </div>
             
             <p className="text-xs text-slate-500 leading-relaxed">
-              Restore the entire student database using a previously exported <code className="bg-slate-100 px-1 py-0.5 rounded font-mono text-rose-600">.json</code> file. Drag and drop the file below to verify.
+              Restore full database state using an exported <code className="bg-slate-100 px-1 py-0.5 rounded font-mono text-rose-600">.json</code> snapshot file.
             </p>
 
-            {/* Drag & Drop Zone */}
             <div 
               onDragEnter={handleDrag}
               onDragOver={handleDrag}
@@ -247,62 +665,30 @@ export default function BackupRestore({
                 </div>
                 <div className="text-xs text-slate-600 font-medium">
                   {selectedFile ? (
-                    <span className="text-emerald-700 font-bold block truncate max-w-xs mx-auto">
+                    <span className="text-emerald-700 font-bold block truncate max-w-xs mx-auto font-mono">
                       {selectedFile.name}
                     </span>
                   ) : (
-                    <span>Drag & drop backup file or <span className="text-indigo-600 underline">browse</span></span>
+                    <span>Drag & drop JSON file or <span className="text-indigo-600 underline">browse</span></span>
                   )}
                 </div>
-                <span className="text-[10px] text-slate-400 block font-semibold">JSON Backups only</span>
               </div>
             </div>
 
-            {/* Live Data Summary of selected file */}
             {parsedData && (
-              <div className="bg-emerald-50/40 p-4 rounded-xl border border-emerald-100/60 space-y-2 animate-fadeIn">
-                <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Backup File Verified Successfully!</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-emerald-700 font-medium font-mono pl-5">
-                  <div>• {parsedData.students?.length || 0} Students</div>
-                  <div>• {parsedData.activities?.length || 0} Lessons</div>
-                  <div>• {parsedData.exams?.length || 0} Exam records</div>
-                  <div>• {parsedData.payments?.length || 0} Payment Logs</div>
-                </div>
+              <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 space-y-1 animate-fadeIn text-xs text-emerald-800 font-mono">
+                <div className="font-bold text-emerald-900">Verified Snapshot Contents:</div>
+                <div>• {parsedData.students?.length || 0} Students</div>
+                <div>• {parsedData.activities?.length || 0} Lessons</div>
+                <div>• {parsedData.exams?.length || 0} Exams</div>
+                <div>• {parsedData.payments?.length || 0} Payments</div>
               </div>
             )}
 
-            {/* Error messaging */}
             {parseError && (
-              <div className="bg-rose-50 p-4 rounded-xl border border-rose-100 text-rose-700 text-xs font-medium flex items-start gap-2.5 animate-fadeIn">
-                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold block">Invalid Backup File:</span>
-                  <span className="text-rose-600 font-normal leading-relaxed">{parseError}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Restore server outcomes */}
-            {restoreStatus && (
-              <div className={`p-4 rounded-xl border text-xs font-medium flex items-start gap-2.5 animate-fadeIn ${
-                restoreStatus.type === 'success' 
-                  ? 'bg-emerald-50 border-emerald-100 text-emerald-850' 
-                  : 'bg-rose-50 border-rose-100 text-rose-850'
-              }`}>
-                {restoreStatus.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1">
-                  <span className="font-bold block">
-                    {restoreStatus.type === 'success' ? 'Restoration Succeeded' : 'Restoration Failed'}
-                  </span>
-                  <span className="font-normal leading-relaxed">{restoreStatus.message}</span>
-                </div>
+              <div className="bg-rose-50 p-4 rounded-xl border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>{parseError}</span>
               </div>
             )}
           </div>
@@ -310,17 +696,17 @@ export default function BackupRestore({
           <button
             onClick={handleRestoreClick}
             disabled={!parsedData || restoring}
-            className="w-full py-3 disabled:opacity-40 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer"
+            className="w-full py-3 disabled:opacity-40 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-3xs cursor-pointer"
           >
             {restoring ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                Restoring Ledger...
+                Restoring Database...
               </>
             ) : (
               <>
                 <Upload className="w-4 h-4" />
-                Over-write & Restore Database
+                Overwrite & Restore File Snapshot
               </>
             )}
           </button>
@@ -328,16 +714,130 @@ export default function BackupRestore({
 
       </div>
 
-      {/* Database safety recommendations card */}
-      <div className="bg-indigo-50/40 p-5 rounded-2xl border border-indigo-100/50 space-y-3 flex items-start gap-3.5">
+      {/* Safety Banner */}
+      <div className="bg-indigo-50/40 p-5 rounded-2xl border border-indigo-100 space-y-2 flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">Best Practices for Private Tutors</h4>
-          <p className="text-xs text-indigo-800 leading-relaxed font-medium">
-            Always download a fresh backup prior to conducting major raw SQL database transactions or student profile changes. JSON backups can be imported back into your central database at any time to recover full data consistency.
+          <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">Database Security & Integrity</h4>
+          <p className="text-xs text-indigo-800 leading-relaxed">
+            All overwrite operations replace entire collection datasets atomically. Always verify connections using the test diagnostic buttons above prior to performing global or local database overwrites.
           </p>
         </div>
       </div>
+
+      {/* SECTION 4: Detailed Notification Window / Modal */}
+      {activeModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white max-w-xl w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden space-y-0 transform transition-all scale-100">
+            
+            {/* Modal Header Bar with Color Accent */}
+            <div className={`p-5 flex items-center justify-between border-b ${
+              activeModal.type === 'success'
+                ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white'
+                : activeModal.type === 'error'
+                ? 'bg-gradient-to-r from-rose-600 to-red-700 text-white'
+                : 'bg-gradient-to-r from-indigo-600 to-violet-700 text-white'
+            }`}>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white/20 rounded-xl backdrop-blur-md">
+                  {activeModal.type === 'success' ? (
+                    <CheckCircle2 className="w-5 h-5 text-white" />
+                  ) : activeModal.type === 'error' ? (
+                    <AlertTriangle className="w-5 h-5 text-white" />
+                  ) : (
+                    <Activity className="w-5 h-5 text-white" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-base text-white">{activeModal.title}</h3>
+                  <p className="text-[11px] text-white/80 font-mono">Detailed Operation Outcome Report</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setActiveModal(null)}
+                className="p-1.5 bg-white/10 hover:bg-white/20 rounded-xl transition-all text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body Content */}
+            <div className="p-6 space-y-5 text-slate-800">
+              
+              {/* Message text */}
+              <div className={`p-4 rounded-xl border text-xs leading-relaxed font-medium ${
+                activeModal.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : activeModal.type === 'error'
+                  ? 'bg-rose-50 border-rose-200 text-rose-900'
+                  : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+              }`}>
+                {activeModal.message}
+              </div>
+
+              {/* Source & Target Database Tags */}
+              {(activeModal.sourceDb || activeModal.targetDb) && (
+                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                  {activeModal.sourceDb && (
+                    <div className="bg-slate-100 p-3 rounded-xl border border-slate-200">
+                      <span className="text-slate-400 text-[10px] block uppercase font-bold">Source Database</span>
+                      <span className="font-bold text-slate-800">{activeModal.sourceDb}</span>
+                    </div>
+                  )}
+                  {activeModal.targetDb && (
+                    <div className="bg-slate-100 p-3 rounded-xl border border-slate-200">
+                      <span className="text-slate-400 text-[10px] block uppercase font-bold">Target Database</span>
+                      <span className="font-bold text-slate-800">{activeModal.targetDb}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Synchronized Collections & Document Breakdown */}
+              {activeModal.summary && Object.keys(activeModal.summary).length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                    Collection Document Summary
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+                    {Object.entries(activeModal.summary).map(([col, count]) => (
+                      <div key={col} className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <span className="text-slate-500 text-[11px]">{col}</span>
+                        <span className="font-extrabold text-indigo-600 text-sm">{count} docs</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Technical JSON Details */}
+              {activeModal.details && (
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                    Raw Connection Payload
+                  </span>
+                  <pre className="bg-slate-900 text-emerald-400 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto max-h-40 border border-slate-800">
+                    {JSON.stringify(activeModal.details, null, 2)}
+                  </pre>
+                </div>
+              )}
+
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+              <button
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
+              >
+                Close Report
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

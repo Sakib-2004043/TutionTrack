@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Student, Exam } from '../types';
-import { 
-  Award, Calendar, Users, Trophy, Percent, Search, 
+import {
+  Award, Calendar, Users, Trophy, Percent, Search,
   ArrowUpDown, Filter, Sparkles, ClipboardList, CheckCircle2, AlertTriangle, AlertCircle
 } from 'lucide-react';
 import { formatBatch } from '../utils/formatBatch';
@@ -49,11 +49,11 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
         const comment = (ex.comment || '').toLowerCase();
         const search = searchTerm.toLowerCase();
 
-        const matchesSearch = 
-          name.includes(search) || 
-          sid.includes(search) || 
-          topic.includes(search) || 
-          remarks.includes(search) || 
+        const matchesSearch =
+          name.includes(search) ||
+          sid.includes(search) ||
+          topic.includes(search) ||
+          remarks.includes(search) ||
           comment.includes(search) ||
           ex.date.includes(search);
 
@@ -200,7 +200,7 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
               className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-100 focus:bg-white transition-all"
             />
             {searchTerm && (
-              <button 
+              <button
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
               >
@@ -247,7 +247,7 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
             {filteredExams.map((ex) => {
               const student = studentMap.get(ex.studentSid);
               const isAbsent = ex.status === 'Absent';
-              const scorePercentage = ex.status === 'Present' && ex.totalMarks > 0 
+              const scorePercentage = ex.status === 'Present' && ex.totalMarks > 0
                 ? Math.round(((ex.obtainedMarks || 0) / ex.totalMarks) * 100)
                 : null;
 
@@ -276,8 +276,8 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
               }
 
               return (
-                <div 
-                  key={ex.eid} 
+                <div
+                  key={ex.eid}
                   className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-indigo-300 transition-all relative group animate-fadeIn space-y-4"
                 >
                   {/* Top Bar Header: EID, Student, Date, Status */}
@@ -296,7 +296,7 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
                           {student?.name || 'Unknown Student'}
                         </span>
                         <span className="text-[10px] font-mono font-bold text-indigo-700 bg-white px-1.5 py-0.5 rounded border border-indigo-200">
-                          {ex.studentSid}
+                          ID : {ex.studentSid}
                         </span>
                       </button>
 
@@ -312,9 +312,8 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
                           {scoreGrade.label}
                         </span>
                       )}
-                      <span className={`px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border shadow-2xs ${
-                        isAbsent ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                      }`}>
+                      <span className={`px-3 py-1 rounded-xl text-xs font-black tracking-wider uppercase border shadow-2xs ${isAbsent ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        }`}>
                         {ex.status}
                       </span>
                     </div>
@@ -370,7 +369,7 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
                         {scorePercentage !== null && (
                           <div className="space-y-1">
                             <div className="w-full bg-slate-200/80 rounded-full h-2 overflow-hidden p-0.5 shadow-inner">
-                              <div 
+                              <div
                                 className={`h-full rounded-full bg-gradient-to-r ${scoreGrade.barGradient} transition-all duration-700`}
                                 style={{ width: `${Math.min(100, Math.max(0, scorePercentage))}%` }}
                               />
