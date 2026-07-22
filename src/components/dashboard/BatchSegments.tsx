@@ -14,14 +14,14 @@ export default function BatchSegments({
   uniqueBatches,
   uniqueSubjects,
 }: BatchSegmentsProps) {
-  
+
   const itemVariants = {
     hidden: { opacity: 0, y: 15 },
     show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 100 } }
   };
 
   return (
-    <motion.div 
+    <motion.div
       variants={itemVariants}
       className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between space-y-6"
     >
@@ -38,7 +38,7 @@ export default function BatchSegments({
           uniqueBatches.map((batch, index) => {
             const count = students.filter(s => s.hscBatch === batch).length;
             const percent = students.length > 0 ? Math.round((count / students.length) * 100) : 0;
-            
+
             // Color variations
             const colors = [
               'bg-indigo-500', 'bg-emerald-500', 'bg-teal-500', 'bg-amber-500', 'bg-rose-500'
@@ -50,7 +50,7 @@ export default function BatchSegments({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-700 flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${activeColor}`} />
-                    {batch}
+                    HSC {batch}
                   </span>
                   <span className="font-mono text-slate-500 font-bold">
                     {count} {count === 1 ? 'student' : 'students'} ({percent}%)
@@ -58,11 +58,11 @@ export default function BatchSegments({
                 </div>
                 {/* Glowing progress slider track */}
                 <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden relative">
-                  <motion.div 
+                  <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${percent}%` }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
-                    className={`h-full rounded-full ${activeColor}`} 
+                    className={`h-full rounded-full ${activeColor}`}
                   />
                 </div>
               </div>
@@ -82,7 +82,7 @@ export default function BatchSegments({
         <div className="flex flex-wrap gap-1.5">
           {uniqueSubjects.length > 0 ? (
             uniqueSubjects.map((sub, idx) => (
-              <span 
+              <span
                 key={idx}
                 className="px-2.5 py-1 bg-slate-50 border border-slate-100 text-slate-600 rounded-lg text-[10px] font-semibold"
               >

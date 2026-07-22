@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Student, Activity, Exam, Payment } from '../types';
-import { 
-  Edit, Trash2, BookOpen, ClipboardList, Banknote, ArrowLeft 
+import {
+  Edit, Trash2, BookOpen, ClipboardList, Banknote, ArrowLeft
 } from 'lucide-react';
 import StudentDossier from './StudentDossier';
 import LessonsTracker from './LessonsTracker';
 import ExamsLedger from './ExamsLedger';
 import PaymentsLedger from './PaymentsLedger';
 import { generatePdfReport } from '../utils/pdfGenerator';
+import { formatBatch } from '../utils/formatBatch';
 
 interface StudentDetailProps {
   student: Student;
@@ -71,7 +72,7 @@ export default function StudentDetail({
       <div className="bg-white/95 backdrop-blur-xl p-6 rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           {onBackToList && (
-            <button 
+            <button
               onClick={onBackToList}
               className="p-2.5 -ml-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-2xl lg:hidden transition-all"
             >
@@ -81,14 +82,14 @@ export default function StudentDetail({
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="text-[10px] font-black text-indigo-700 bg-indigo-100/90 border border-indigo-200/80 px-2.5 py-1 rounded-lg uppercase tracking-wider font-mono shadow-2xs">
-                {student.sid}
+                ID : {student.sid}
               </span>
               <h2 className="text-2xl font-display font-black text-slate-900 tracking-tight">{student.name}</h2>
             </div>
             <p className="text-xs text-slate-500 font-semibold mt-1 flex items-center gap-2">
               <span className="text-indigo-600 font-bold">{student.college || 'No college specified'}</span>
               <span className="text-slate-300">•</span>
-              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono text-[11px] font-bold">{student.hscBatch || 'No batch specified'}</span>
+              <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono text-[11px] font-bold">{formatBatch(student.hscBatch, 'No batch specified')}</span>
             </p>
           </div>
         </div>
@@ -119,7 +120,7 @@ export default function StudentDetail({
       {/* Grid: Details Metadata Panel (Left) & Activity Feed (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Profile Card & Parameters (col-span-4) */}
-        <StudentDossier 
+        <StudentDossier
           student={student}
           studentExams={studentExams}
           reportMonth={reportMonth}
@@ -134,33 +135,30 @@ export default function StudentDetail({
           <div className="flex bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/60 gap-1.5 shadow-inner max-w-xl">
             <button
               onClick={() => setDetailTab('lessons')}
-              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                detailTab === 'lessons'
-                  ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
+              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${detailTab === 'lessons'
+                ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
-              Lessons Log ({activities.filter(a => a.studentSid === student.sid).length})
+              Lessons({activities.filter(a => a.studentSid === student.sid).length})
             </button>
             <button
               onClick={() => setDetailTab('exams')}
-              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                detailTab === 'exams'
-                  ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
+              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${detailTab === 'exams'
+                ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
             >
               <ClipboardList className="w-3.5 h-3.5" />
               Exams ({exams.filter(e => e.studentSid === student.sid).length})
             </button>
             <button
               onClick={() => setDetailTab('payments')}
-              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                detailTab === 'payments'
-                  ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
-                  : 'text-slate-600 hover:text-slate-900 font-bold'
-              }`}
+              className={`flex-1 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${detailTab === 'payments'
+                ? 'bg-white text-indigo-700 shadow-xs font-black border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900 font-bold'
+                }`}
             >
               <Banknote className="w-3.5 h-3.5" />
               Payments ({payments.filter(p => p.studentSid === student.sid).length})
@@ -168,7 +166,7 @@ export default function StudentDetail({
           </div>
 
           {detailTab === 'lessons' && (
-            <LessonsTracker 
+            <LessonsTracker
               student={student}
               activities={activities}
               onAddActivity={onAddActivity}
@@ -178,7 +176,7 @@ export default function StudentDetail({
           )}
 
           {detailTab === 'exams' && (
-            <ExamsLedger 
+            <ExamsLedger
               student={student}
               exams={exams}
               onAddExam={onAddExam}
@@ -188,7 +186,7 @@ export default function StudentDetail({
           )}
 
           {detailTab === 'payments' && (
-            <PaymentsLedger 
+            <PaymentsLedger
               student={student}
               payments={payments}
               onAddPayment={onAddPayment}

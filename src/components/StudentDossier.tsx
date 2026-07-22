@@ -1,8 +1,9 @@
 import React from 'react';
 import { Student, Exam } from '../types';
-import { 
-  Phone, Calendar, Layers, Hash, BookOpen, MapPin, Trophy, FileText, Download 
+import {
+  Phone, Calendar, Layers, Hash, BookOpen, MapPin, Trophy, FileText, Download
 } from 'lucide-react';
+import { formatBatch } from '../utils/formatBatch';
 
 interface StudentDossierProps {
   student: Student;
@@ -28,7 +29,7 @@ export default function StudentDossier({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-display font-black text-slate-900 text-sm tracking-tight">Student Dossier</h3>
           <span className="text-[10px] font-black text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md font-mono">
-            {student.sid}
+            ID : {student.sid}
           </span>
         </div>
 
@@ -51,7 +52,7 @@ export default function StudentDossier({
             </div>
             <div>
               <span className="text-slate-400 block font-bold text-[10px] uppercase tracking-wider">HSC Batch</span>
-              <span className="font-extrabold text-slate-900 text-xs">{student.hscBatch || 'N/A'}</span>
+              <span className="font-extrabold text-slate-900 text-xs">{formatBatch(student.hscBatch)}</span>
             </div>
           </div>
 
@@ -127,7 +128,7 @@ export default function StudentDossier({
             </div>
             <h3 className="font-display font-black text-slate-900 text-sm">Exam Summary</h3>
           </div>
-          
+
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="p-3 bg-gradient-to-br from-amber-50 to-orange-50/50 rounded-2xl border border-amber-200/60">
               <span className="text-[10px] text-amber-800 block font-bold uppercase tracking-wider">Average Score</span>

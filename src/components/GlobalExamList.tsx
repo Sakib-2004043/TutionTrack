@@ -4,6 +4,7 @@ import {
   Award, Calendar, Users, Trophy, Percent, Search, 
   ArrowUpDown, Filter, Sparkles, ClipboardList, CheckCircle2, AlertTriangle, AlertCircle
 } from 'lucide-react';
+import { formatBatch } from '../utils/formatBatch';
 
 interface GlobalExamListProps {
   exams: Exam[];
@@ -339,7 +340,7 @@ export default function GlobalExamList({ exams, students, onSelectStudent }: Glo
                       <div className="text-xs text-slate-500 font-semibold flex items-center gap-2 pt-0.5">
                         <span className="text-indigo-600 font-bold">{student?.college || 'Institution N/A'}</span>
                         <span className="text-slate-300">•</span>
-                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold">{student?.hscBatch || 'HSC'}</span>
+                        <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-mono text-[10px] font-bold">{formatBatch(student?.hscBatch, 'HSC')}</span>
                       </div>
                     </div>
 

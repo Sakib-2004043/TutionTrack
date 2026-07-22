@@ -214,7 +214,12 @@ export const generatePdfReport = async (
     doc.setTextColor(...MUTED);
     doc.text('HSC Batch:', 18, currentY + 18.5);
     doc.setTextColor(...INK);
-    doc.text(student.hscBatch || 'N/A', 48, currentY + 18.5);
+    const batchDisplay = (() => {
+      const b = student.hscBatch || '';
+      if (!b) return 'N/A';
+      return b.trim().toUpperCase().startsWith('HSC') ? b : `HSC ${b}`;
+    })();
+    doc.text(batchDisplay, 48, currentY + 18.5);
 
     doc.setTextColor(...MUTED);
     doc.text('Contact Number:', 110, currentY + 18.5);

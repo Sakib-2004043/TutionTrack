@@ -4,6 +4,7 @@ import {
   Calendar, Users, BookOpen, Clock, CheckCircle2, XCircle, Search, 
   ArrowUpDown, Filter, GraduationCap, Award, Percent, ClipboardList
 } from 'lucide-react';
+import { formatBatch } from '../utils/formatBatch';
 
 interface GlobalTrackingListProps {
   activities: Activity[];
@@ -329,7 +330,7 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
 
                       {/* Batch & Subject */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-extrabold text-slate-800">{student?.hscBatch || 'N/A'}</div>
+                        <div className="text-xs font-extrabold text-slate-800">{formatBatch(student?.hscBatch)}</div>
                         <div className="text-[10px] text-slate-500 font-semibold mt-0.5">{student?.subject || 'N/A'}</div>
                       </td>
 
@@ -388,10 +389,17 @@ export default function GlobalTrackingList({ activities, students, onSelectStude
                       </td>
 
                       {/* Comment */}
-                      <td className="px-6 py-4">
-                        <p className="text-xs text-slate-700 max-w-[220px] truncate leading-relaxed font-medium" title={act.comment || ''}>
-                          {act.comment ? act.comment : <span className="text-slate-300 italic font-normal">No comment recorded</span>}
-                        </p>
+                      <td className="px-6 py-4 align-top">
+                        {act.comment ? (
+                          <p
+                            className="text-xs text-slate-700 font-medium leading-relaxed break-words whitespace-normal line-clamp-3 max-w-[220px]"
+                            title={act.comment}
+                          >
+                            {act.comment}
+                          </p>
+                        ) : (
+                          <span className="text-slate-300 italic font-normal text-xs">No comment recorded</span>
+                        )}
                       </td>
                     </tr>
                   );

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Student } from '../types';
 import { Search, Plus, BookOpen, GraduationCap, UserPlus, Phone, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
+import { formatBatch } from '../utils/formatBatch';
 
 interface StudentListProps {
   students: Student[];
@@ -32,7 +33,7 @@ export default function StudentList({
 
   return (
     <div className="bg-white/95 backdrop-blur-xl rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.03)] h-full flex flex-col overflow-hidden" id="student-list-container">
-      
+
       {/* Search & Actions Bar */}
       <div className="p-5 border-b border-slate-100 space-y-4 shrink-0 bg-gradient-to-b from-slate-50/80 to-white">
         <div className="flex items-center justify-between">
@@ -85,15 +86,14 @@ export default function StudentList({
                 transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.3) }}
                 whileHover={{ y: -1 }}
                 onClick={() => onSelectStudent(student.sid)}
-                className={`p-4 rounded-2xl cursor-pointer text-left transition-all relative border ${
-                  isSelected
+                className={`p-4 rounded-2xl cursor-pointer text-left transition-all relative border ${isSelected
                     ? 'bg-gradient-to-r from-indigo-50/90 to-violet-50/40 border-indigo-300 shadow-md shadow-indigo-100/50'
                     : 'bg-white border-slate-200/70 hover:bg-slate-50/80 hover:border-slate-300 shadow-2xs'
-                }`}
+                  }`}
               >
                 {/* Active Indicator bar */}
                 {isSelected && (
-                  <motion.div 
+                  <motion.div
                     layoutId="activeStudentIndicator"
                     className="absolute left-0 top-3 bottom-3 w-1.5 bg-indigo-600 rounded-r-full shadow-xs"
                   />
@@ -103,14 +103,14 @@ export default function StudentList({
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
                       <span className="text-[10px] font-black text-indigo-700 bg-indigo-100/80 border border-indigo-200/80 px-2 py-0.5 rounded-lg uppercase tracking-wider font-mono shadow-2xs inline-block">
-                        {student.sid}
+                        ID : {student.sid}
                       </span>
                       <h4 className="font-sans font-extrabold text-slate-900 text-sm leading-tight">
                         {student.name}
                       </h4>
                     </div>
                     <span className="text-[10px] font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-lg shrink-0 uppercase tracking-wider font-mono">
-                      {student.hscBatch || 'HSC'}
+                      {formatBatch(student.hscBatch, 'HSC')}
                     </span>
                   </div>
 

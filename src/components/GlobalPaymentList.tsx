@@ -4,6 +4,7 @@ import {
   Banknote, Calendar, Users, TrendingUp, DollarSign, Search, 
   ArrowUpDown, Filter, Landmark, Receipt, FileText
 } from 'lucide-react';
+import { formatBatch } from '../utils/formatBatch';
 
 interface GlobalPaymentListProps {
   payments: Payment[];
@@ -271,7 +272,7 @@ export default function GlobalPaymentList({ payments, students, onSelectStudent 
 
                       {/* Student Batch */}
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-xs font-bold text-slate-600">{student?.hscBatch || 'N/A'}</span>
+                        <span className="text-xs font-bold text-slate-600">{formatBatch(student?.hscBatch)}</span>
                       </td>
 
                       {/* Monthly cycle */}
@@ -287,14 +288,17 @@ export default function GlobalPaymentList({ payments, students, onSelectStudent 
                       </td>
 
                       {/* Comments */}
-                      <td className="px-6 py-4">
-                        <div className="text-xs text-slate-500 max-w-[240px] truncate" title={p.comment || ''}>
-                          {p.comment ? (
-                            <span className="font-medium text-slate-700">{p.comment}</span>
-                          ) : (
-                            <span className="text-slate-300 italic">No reference comment recorded</span>
-                          )}
-                        </div>
+                      <td className="px-6 py-4 align-top">
+                        {p.comment ? (
+                          <p
+                            className="text-xs text-slate-700 font-medium leading-relaxed break-words whitespace-normal line-clamp-3 max-w-[240px]"
+                            title={p.comment}
+                          >
+                            {p.comment}
+                          </p>
+                        ) : (
+                          <span className="text-slate-300 italic text-xs">No reference comment recorded</span>
+                        )}
                       </td>
                     </tr>
                   );
